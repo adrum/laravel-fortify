@@ -7,6 +7,7 @@ use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Laravel\Passkeys\Http\Controllers\PasskeyConfirmationController;
 use Laravel\Passkeys\Http\Controllers\PasskeyLoginController;
+use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
 
 #[DefineEnvironment('withPasskeys')]
@@ -30,6 +31,7 @@ class PasskeyTest extends OrchestraTestCase
         $this->assertTrue(Route::has('passkey.confirm'));
         $this->assertTrue(Route::has('passkey.registration-options'));
         $this->assertTrue(Route::has('passkey.store'));
+        $this->assertTrue(Route::has('passkey.update'));
         $this->assertTrue(Route::has('passkey.destroy'));
     }
 
@@ -37,11 +39,24 @@ class PasskeyTest extends OrchestraTestCase
     {
         $verify = Route::getRoutes()->getByName('passkey.login');
         $confirm = Route::getRoutes()->getByName('passkey.confirm');
+        $update = Route::getRoutes()->getByName('passkey.update');
 
         $this->assertNotNull($verify);
         $this->assertNotNull($confirm);
+        $this->assertNotNull($update);
         $this->assertSame(PasskeyLoginController::class.'@store', $verify->getActionName());
         $this->assertSame(PasskeyConfirmationController::class.'@store', $confirm->getActionName());
+        $this->assertSame(PasskeyRegistrationController::class.'@update', $update->getActionName());
+        $this->assertContains('PUT', $update->methods());
+    }
+
+    #[DefineEnvironment('withPasskeysConfirmingPasswords')]
+    public function test_passkey_update_route_can_require_password_confirmation()
+    {
+        $route = Route::getRoutes()->getByName('passkey.update');
+
+        $this->assertNotNull($route);
+        $this->assertContains('password.confirm', $route->middleware());
     }
 
     #[DefineEnvironment('withoutPasskeys')]
@@ -55,6 +70,7 @@ class PasskeyTest extends OrchestraTestCase
         $this->assertFalse(Route::has('passkey.confirm'));
         $this->assertFalse(Route::has('passkey.registration-options'));
         $this->assertFalse(Route::has('passkey.store'));
+        $this->assertFalse(Route::has('passkey.update'));
         $this->assertFalse(Route::has('passkey.destroy'));
     }
 

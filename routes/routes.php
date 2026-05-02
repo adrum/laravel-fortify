@@ -214,6 +214,10 @@ Route::group(['middleware' => config('fortify.middleware', ['web'])], function (
             ->middleware($passkeyManageMiddleware)
             ->name('passkey.store');
 
+        Route::put(RoutePath::for('passkey.update', '/user/passkeys/{passkey}'), [PasskeyRegistrationController::class, 'update'])
+            ->middleware($passkeyManageMiddleware)
+            ->name('passkey.update');
+
         Route::delete(RoutePath::for('passkey.destroy', '/user/passkeys/{passkey}'), [PasskeyRegistrationController::class, 'destroy'])
             ->middleware($passkeyMiddleware)
             ->name('passkey.destroy');
